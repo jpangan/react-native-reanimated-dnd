@@ -20,6 +20,7 @@
     "build:clean": "rm -rf lib && npm run build",
     "build:clean:safe": "rm -rf lib && npm run build:safe",
     "minify": "node scripts/build.js",
+    "generate:external-library": "node scripts/sync-external-lib.js",
     "type-check": "tsc --noEmit",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md,yml,yaml}\" --ignore-path .prettierignore",
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,json,md,yml,yaml}\" --ignore-path .prettierignore"
