@@ -5,7 +5,6 @@ yarn-debug.log*
 yarn-error.log*
 
 # Build output
-lib/
 dist/
 build/
 
@@ -81,7 +80,7 @@ coverage/
 .dynamodb/
 
 # TernJS port file
-.tern-port 
+.tern-port
 
 # example-app
 example-app/external-lib/
