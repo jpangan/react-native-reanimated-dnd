@@ -1,41 +1,41 @@
 // hooks/useDraggable.ts
 import React, {
-  useRef,
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { LayoutChangeEvent } from "react-native";
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withSpring,
-  runOnJS,
-  runOnUI,
-  useAnimatedReaction,
-  useAnimatedRef,
-} from "react-native-reanimated";
 import {
   Gesture,
-  PanGestureHandlerEventPayload,
   GestureType,
+  PanGestureHandlerEventPayload,
 } from "react-native-gesture-handler";
+import Animated, {
+  useAnimatedReaction,
+  useAnimatedRef,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
+import { runOnJS, runOnUI } from "react-native-worklets";
 import {
-  SlotsContext,
-  SlotsContextValue,
   DropAlignment,
   DropOffset,
   DropSlot,
+  SlotsContext,
+  SlotsContextValue,
 } from "../types/context";
 import {
-  DraggableState,
   AnimationFunction,
   CollisionAlgorithm,
+  DraggableState,
   UseDraggableOptions,
   UseDraggableReturn,
 } from "../types/draggable";
 import { safeMeasure } from "./safeMeasure";
+
 
 /**
  * A powerful hook for creating draggable components with advanced features like

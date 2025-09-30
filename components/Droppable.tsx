@@ -1,9 +1,8 @@
 // Node Modules
 import React from "react";
-import { StyleProp, ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
 import { useDroppable } from "../hooks/useDroppable";
-import { UseDroppableOptions, DroppableProps } from "../types/droppable";
+import { DroppableProps, UseDroppableOptions } from "../types/droppable";
 
 /**
  * A component that creates drop zones for receiving draggable items.

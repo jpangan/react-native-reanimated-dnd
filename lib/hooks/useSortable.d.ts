@@ -1,5 +1,5 @@
-import { StyleProp, ViewStyle } from "react-native";
 import React from "react";
+import { StyleProp, ViewStyle } from "react-native";
 import { SharedValue } from "react-native-reanimated";
 export declare enum ScrollDirection {
     None = "none",

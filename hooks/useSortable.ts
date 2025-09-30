@@ -1,11 +1,11 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { StyleProp, ViewStyle } from "react-native";
-import React from "react";
-import Animated, {
-  runOnJS,
-  runOnUI,
+import {
+  Gesture,
+  // PanGestureHandlerGestureEvent,
+} from "react-native-gesture-handler";
+import {
   SharedValue,
-  useAnimatedGestureHandler,
   useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
@@ -13,7 +13,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { PanGestureHandlerGestureEvent } from "react-native-gesture-handler";
+import { runOnJS } from "react-native-worklets";
 
 export enum ScrollDirection {
   None = "none",
@@ -468,34 +468,86 @@ export function useSortable<T>(
 
   type GestureContext = Record<string, number>;
 
-  const panGestureHandler = useAnimatedGestureHandler<
-    PanGestureHandlerGestureEvent,
-    GestureContext
-  >({
-    onStart(event, ctx) {
-      "worklet";
-      ctx.initialItemContentY = positions.value[id] * itemHeight;
-      ctx.initialFingerAbsoluteY = event.absoluteY;
-      ctx.initialLowerBound = lowerBound.value;
+  // const panGestureHandler = useAnimatedGestureHandler<
+  //   PanGestureHandlerGestureEvent,
+  //   GestureContext
+  // >({
+  //   onStart(event, ctx) {
+  //     "worklet";
+  //     ctx.initialItemContentY = positions.value[id] * itemHeight;
+  //     ctx.initialFingerAbsoluteY = event.absoluteY;
+  //     ctx.initialLowerBound = lowerBound.value;
 
-      positionY.value = ctx.initialItemContentY;
+  //     positionY.value = ctx.initialItemContentY;
+  //     movingSV.value = true;
+  //     runOnJS(setIsMoving)(true);
+
+  //     if (onDragStart) {
+  //       runOnJS(onDragStart)(id, positions.value[id]);
+  //     }
+  //   },
+  //   onActive(event, ctx) {
+  //     "worklet";
+  //     const fingerDyScreen = event.absoluteY - ctx.initialFingerAbsoluteY;
+  //     const scrollDeltaSinceStart = lowerBound.value - ctx.initialLowerBound;
+  //     positionY.value =
+  //       ctx.initialItemContentY + fingerDyScreen + scrollDeltaSinceStart;
+  //   },
+  //   onFinish() {
+  //     "worklet";
+  //     const finishPosition = positions.value[id] * itemHeight;
+  //     top.value = withTiming(finishPosition);
+  //     movingSV.value = false;
+  //     runOnJS(setIsMoving)(false);
+
+  //     if (onDrop) {
+  //       const positionsCopy = { ...positions.value };
+  //       runOnJS(onDrop)(id, positions.value[id], positionsCopy);
+  //     }
+
+  //     currentOverItemId.value = null;
+  //   },
+  // });
+
+  // type GestureContext = {
+  //   initialItemContentY: number;
+  //   initialFingerAbsoluteY: number;
+  //   initialLowerBound: number;
+  // };
+
+  // replace ctx fields with shared values
+  const initialItemContentY = useSharedValue(0);
+  const initialFingerAbsoluteY = useSharedValue(0);
+  const initialLowerBound = useSharedValue(0);
+
+  const panGestureHandler = Gesture.Pan()
+    // Use onStart to mirror old onStart timing (ACTIVE). Swap to .onBegin if you want it earlier (BEGAN).
+    .onStart((event) => {
+      "worklet";
+      initialItemContentY.value = positions.value[id] * itemHeight;
+      initialFingerAbsoluteY.value = event.absoluteY;
+      initialLowerBound.value = lowerBound.value;
+
+      positionY.value = initialItemContentY.value;
       movingSV.value = true;
       runOnJS(setIsMoving)(true);
 
       if (onDragStart) {
         runOnJS(onDragStart)(id, positions.value[id]);
       }
-    },
-    onActive(event, ctx) {
+    })
+    .onUpdate((event) => {
       "worklet";
-      const fingerDyScreen = event.absoluteY - ctx.initialFingerAbsoluteY;
-      const scrollDeltaSinceStart = lowerBound.value - ctx.initialLowerBound;
+      const fingerDyScreen = event.absoluteY - initialFingerAbsoluteY.value;
+      const scrollDeltaSinceStart = lowerBound.value - initialLowerBound.value;
+
       positionY.value =
-        ctx.initialItemContentY + fingerDyScreen + scrollDeltaSinceStart;
-    },
-    onFinish() {
+        initialItemContentY.value + fingerDyScreen + scrollDeltaSinceStart;
+    })
+    .onFinalize(() => {
       "worklet";
       const finishPosition = positions.value[id] * itemHeight;
+
       top.value = withTiming(finishPosition);
       movingSV.value = false;
       runOnJS(setIsMoving)(false);
@@ -506,8 +558,10 @@ export function useSortable<T>(
       }
 
       currentOverItemId.value = null;
-    },
-  });
+    });
+
+  // usage
+  // <GestureDetector gesture={panGesture}>{...}</GestureDetector>
 
   const animatedStyle = useAnimatedStyle(() => {
     "worklet";
