@@ -1,16 +1,18 @@
 import React, { createContext, useContext } from "react";
-import { StyleProp, ViewStyle } from "react-native";
-import Animated from "react-native-reanimated";
-import { PanGestureHandler } from "react-native-gesture-handler";
-import { useSortable } from "../hooks/useSortable";
-import { useHorizontalSortable } from "../hooks/useHorizontalSortable";
 import {
-  SortableItemProps,
-  SortableHandleProps,
+  GestureDetector,
+  PanGestureHandler,
+} from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
+import { useHorizontalSortable } from "../hooks/useHorizontalSortable";
+import { useSortable } from "../hooks/useSortable";
+import {
   SortableContextValue,
-  UseSortableOptions,
-  UseHorizontalSortableOptions,
   SortableDirection,
+  SortableHandleProps,
+  SortableItemProps,
+  UseHorizontalSortableOptions,
+  UseSortableOptions,
 } from "../types/sortable";
 
 // Create a context to share gesture between SortableItem and SortableHandle
@@ -65,9 +67,9 @@ const SortableHandle = ({ children, style }: SortableHandleProps) => {
   }
 
   return (
-    <PanGestureHandler onGestureEvent={sortableContext.panGestureHandler}>
+    <GestureDetector gesture={sortableContext.panGestureHandler}>
       <Animated.View style={style}>{children}</Animated.View>
-    </PanGestureHandler>
+    </GestureDetector>
   );
 };
 
@@ -231,13 +233,13 @@ export function SortableItem<T>({
       return content;
     } else {
       return (
-        <PanGestureHandler
-          onGestureEvent={horizontalPanGestureHandler}
-          activateAfterLongPress={200}
-          shouldCancelWhenOutside={false}
+        <GestureDetector
+          gesture={horizontalPanGestureHandler}
+          // activateAfterLongPress={200}
+          // shouldCancelWhenOutside={false}
         >
           {content}
-        </PanGestureHandler>
+        </GestureDetector>
       );
     }
   }
@@ -289,13 +291,13 @@ export function SortableItem<T>({
     return content;
   } else {
     return (
-      <PanGestureHandler
-        onGestureEvent={verticalPanGestureHandler}
-        activateAfterLongPress={200}
-        shouldCancelWhenOutside={false}
+      <GestureDetector
+        gesture={verticalPanGestureHandler}
+        // activateAfterLongPress={200}
+        // shouldCancelWhenOutside={false}
       >
         {content}
-      </PanGestureHandler>
+      </GestureDetector>
     );
   }
 }
